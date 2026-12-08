@@ -5,6 +5,7 @@
 
 #include "sf33rd/Source/Game/engine/manage.h"
 #include "common.h"
+#include "port/archipelago/archipelago.h"
 #include "constants.h"
 #include "main.h"
 #include "sf33rd/Source/Game/animation/appear.h"
@@ -1344,6 +1345,10 @@ void Check_Perfect(s16 PL_id) {
 }
 
 void Update_VS_Data() {
+    if (Play_Type == PLAY_TYPE_PLAYER_VS_CPU && !(Round_Result & 0x400) && EM_id != CHAR_Q) {
+        AP_OnRoundWon(Winner_id, VS_Index[Winner_id], Round_Result, Perfect_Flag != 0);
+    }
+
     if (PL_Wins[Winner_id] >= save_w[Present_Mode].Battle_Number[Play_Type] + 1) {
         WINNER = Winner_id;
         LOSER = Loser_id;
@@ -1364,6 +1369,11 @@ void Update_VS_Data() {
             Stock_Com_Color[WINNER] = -1;
             Stock_Com_Arts[WINNER] = -1;
             EM_History[WINNER][VS_Index[WINNER]] = EM_id;
+
+            if (EM_id != CHAR_Q) {
+                AP_OnArcadeMatchWon(WINNER, My_char[WINNER], VS_Index[WINNER], Stage_SA_Finish[WINNER] > 0);
+            }
+
             Result_Timer[WINNER] += 30;
 
             if (EM_id == CHAR_Q) {
@@ -1384,6 +1394,10 @@ void Update_VS_Data() {
 
             Round_Level = 7;
             return;
+        }
+
+        if (EM_id != CHAR_Q) {
+            AP_OnArcadeMatchLost(LOSER, VS_Index[LOSER]);
         }
 
         Score[LOSER][0] = Stage_Stock_Score[LOSER];
@@ -1998,6 +2012,7 @@ void Game_Manage_12_2() {
     Forbid_Break = -1;
     Completion_Bonus[Player_id][1] = -128;
     Stock_Bonus_Game_Result = Bonus_Game_result;
+    AP_OnBonusStageEnd(1, Bonus_Game_result, Bonus_Game_ex_result);
     Bonus_Score = 0;
     Final_Bonus_Score = Setup_Final_Score(21);
     effect_58_init(6, 10, 169);
@@ -2225,6 +2240,7 @@ void Game_Manage_12_7() {
     Allow_a_battle_f = 0;
     Forbid_Break = -1;
     Completion_Bonus[Player_id][0] = -128;
+    AP_OnBonusStageEnd(0, Bonus_Game_result, Bonus_Game_ex_result);
     Final_Bonus_Score = Setup_Final_Score(20);
     grade_makeup_bonus_parameter(Player_id);
     effect_58_init(6, 10, 169);

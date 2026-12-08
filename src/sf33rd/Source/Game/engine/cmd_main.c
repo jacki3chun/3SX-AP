@@ -7,6 +7,7 @@
 #include "arcade/arcade_balance.h"
 #include "arcade/arcade_cmd_data.h"
 #include "common.h"
+#include "port/archipelago/archipelago.h"
 #include "sf33rd/Source/Game/engine/cmd_data.h"
 #include "sf33rd/Source/Game/engine/hitcheck.h"
 #include "sf33rd/Source/Game/engine/plcnt.h"
@@ -117,7 +118,7 @@ void cmd_move() { // 🟢
     adrs = get_commands(cmd_pl->player_number);
 
     for (j = 0; j < 56; j++) {
-        if (wcp[cmd_id].waza_flag[j] != -1) {
+        if (wcp[cmd_id].waza_flag[j] != -1 && AP_IsCommandSlotAllowed(cmd_pl, j)) {
             waza_type[cmd_id] = j;
             cmd_tbl_ptr = (s16*)adrs[j];
             waza_ptr = &waza_work[cmd_id][j];
@@ -131,6 +132,8 @@ void cmd_move() { // 🟢
             command_ok_move(j);
         }
     }
+
+    AP_OnCommandsChecked(cmd_pl);
 }
 
 void check_init() { // 🟢

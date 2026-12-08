@@ -6,6 +6,7 @@
 #include "sf33rd/Source/Game/engine/plcnt.h"
 #include "arcade/arcade_balance.h"
 #include "common.h"
+#include "port/archipelago/archipelago.h"
 #include "constants.h"
 #include "main.h"
 #include "port/utils.h"
@@ -673,6 +674,8 @@ void plcnt_move() { // 🟢
     if (Break_Into) {
         plw[0].wu.dm_vital = plw[1].wu.dm_vital = 0;
     }
+
+    AP_FightFrame();
 
     if (Mode_Type == MODE_NORMAL_TRAINING && Training->contents[0][1][TRAINING_OPTION_DIFFICULTY] == 0) {
         plw[0].wu.dm_nodeathattack = 1;
@@ -1374,6 +1377,7 @@ void set_base_data(PLW* wk, s16 ix) {
 
     wk->spmv_ng_flag = omop_spmv_ng_table[wk->wu.id];
     wk->spmv_ng_flag2 = omop_spmv_ng_table2[wk->wu.id];
+    AP_AdjustMoveFlags(wk);
     wk->wu.weight_level = weight_lv_table[wk->player_number];
     set_player_shadow(wk);
     wk->wu.cg_olc_ix = wk->wu.cg_hit_ix = 0;
@@ -1393,6 +1397,7 @@ void set_base_data_metamorphose(PLW* wk, s16 dmid) {
     cmd_init(wk);
     wk->spmv_ng_flag = omop_spmv_ng_table[dmid];
     wk->spmv_ng_flag2 = omop_spmv_ng_table2[dmid];
+    AP_AdjustMoveFlags(wk);
     set_player_shadow(wk);
 }
 
@@ -1411,6 +1416,7 @@ void set_base_data_tiny(PLW* wk) {
     cmd_init(wk);
     wk->spmv_ng_flag = omop_spmv_ng_table[wk->wu.id];
     wk->spmv_ng_flag2 = omop_spmv_ng_table2[wk->wu.id];
+    AP_AdjustMoveFlags(wk);
     wk->wu.weight_level = weight_lv_table[wk->player_number];
     set_player_shadow(wk);
 }

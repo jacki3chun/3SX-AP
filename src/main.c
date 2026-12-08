@@ -1,4 +1,5 @@
 #include "main.h"
+#include "port/archipelago/archipelago.h"
 #include "arcade/arcade.h"
 #include "common.h"
 #if NETPLAY_ENABLED
@@ -128,6 +129,7 @@ void Main_Init() {
     palCreateGhost();
     ppgMakeConvTableTexDC();
     appSetupBasePriority();
+    AP_Init();
 }
 
 void Main_Finish() {
@@ -193,6 +195,7 @@ void Main_StepFrame() {
     flSetRenderState(FLRENDER_BACKCOLOR, 0xFF000000);
     appSetupTempPriority();
     flPADGetALL();
+    AP_Tick();
     keyConvert();
 
 #if NETPLAY_ENABLED

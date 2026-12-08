@@ -4,6 +4,7 @@
  */
 
 #include "sf33rd/Source/Game/engine/hitcheck.h"
+#include "port/archipelago/archipelago.h"
 #include "arcade/arcade_balance.h"
 #include "bin2obj/exchange.h"
 #include "bin2obj/gauge.h"
@@ -591,6 +592,7 @@ void dm_reaction_init_set(PLW* as, PLW* ds) { // 🟢
 }
 
 void set_guard_status(PLW* as, PLW* ds) { // 🟡
+    AP_OnHitGuarded(ds->wu.id);
     // CPS3 always starts the guard effect; local keeps the semi-auto parry option's presentation behavior.
     if (as->wu.att.hs_you == 0 && as->wu.att.hs_me == 0) {
         ds->wu.routine_no[2] = ds->wu.old_rno[2];
@@ -624,6 +626,7 @@ const s8 sel_sp_ch_tbl[12] = { 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0 };
 const s16 sel_hs_add_tbl[6] = { 4, 3, 2, 1, 0, 0 };
 
 void set_paring_status(PLW* as, PLW* ds) { // 🟡
+    AP_OnHitGuarded(ds->wu.id);
     // CPS3 always awards parry bonuses;
     // local's default DIP disables auto-parry, so this only differs when auto-parry is enabled.
     s16 hsadix;
@@ -706,6 +709,7 @@ void set_paring_status(PLW* as, PLW* ds) { // 🟡
         if (Bonus_Game_Flag == 0 && (ds->spmv_ng_flag & DIP_AUTO_PARRY_DISABLED)) {
             paring_bonus_r[ds->wu.id] = 1;
             paring_ctr_vs[Play_Type][ds->wu.id]++;
+            AP_OnParry(ds->wu.id);
 
             if (paring_ctr_vs[Play_Type][ds->wu.id] > 39) {
                 paring_ctr_vs[Play_Type][ds->wu.id] = 39;
@@ -986,6 +990,7 @@ void set_damage_and_piyo(PLW* as, PLW* ds) { // 🟡
         ds->utk_kizetsu = as->tk_kizetsu;
     }
 
+    AP_ScaleDamage(as->wu.id, ds->wu.id, &ds->wu.dm_vital, as->wu.at_koa);
     as->wu.at_ten_ix = remake_score_index(ds->wu.dm_vital);
     cal_combo_waribiki(as, ds);
     cal_dm_vital_gauge_hosei(ds);

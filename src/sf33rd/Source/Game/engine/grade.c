@@ -5,6 +5,7 @@
 
 #include "sf33rd/Source/Game/engine/grade.h"
 #include "common.h"
+#include "port/archipelago/archipelago.h"
 #include "sf33rd/Source/Game/com/com_sub.h"
 #include "sf33rd/Source/Game/effect/effect.h"
 #include "sf33rd/Source/Game/engine/caldir.h"
@@ -516,6 +517,11 @@ void grade_makeup_stage_parameter(s16 ix) {
 
         grade_makeup_final_parameter(ix, Play_Type);
 
+        if (ix == WINNER && bs == 0 && qc == 0) {
+            AP_OnFightGraded(
+                ix, judge_final[ix][Play_Type].vcr_ix - 1, grade, judge_final[ix][Play_Type].grade);
+        }
+
         if (ix == WINNER) {
             return;
         }
@@ -953,6 +959,8 @@ void grade_add_em_stun(s16 ix) {
 }
 
 void grade_max_combo_check(s16 ix, s16 num) {
+    AP_OnCombo(ix, num);
+
     if (judge_item[ix][Play_Type].max_combo < num) {
         judge_item[ix][Play_Type].max_combo = num;
     }

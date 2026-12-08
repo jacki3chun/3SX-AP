@@ -1,69 +1,70 @@
-# 3SX
+# 3SX-AP: Street Fighter III 3rd Strike for Archipelago
 
-3SX is a native port of *Street Fighter III: 3rd Strike*. It's a continuation of [3s-decomp](https://github.com/crowded-street/3s-decomp) – a matching decompilation of 3rd Strike for PS2. 
+Archipelago multiworld support for Street Fighter III: 3rd Strike, built on [3SX](https://github.com/crowded-street/3sx),
+a native PC port of the PS2 version.
 
-> [!NOTE]
-> 3SX is neither a recomp, nor emulation. It's native C code running directly on your hardware with no layers in between.
+You start with one heavy attack button. The other buttons, special moves, Super Arts, EX moves and universal
+mechanics (grab, dashes, parries, ...) are items. By default you pick any character and moves unlock for everyone
+("Progressive Special Move", "Progressive Super Art"); a per_character mode makes characters and each of their moves
+separate items.
+Checks are arcade wins, finishes, bonus stages, grades and skills. The goal is clearing Arcade, with optional extra
+conditions. Traps, DeathLink, TrapLink, gifting, EnergyLink and performance hints are supported.
 
-# Vision
+## Playing
 
-For years fans have had to resort to less-than-ideal versions of 3S:
-- Fightcade is great for playing online, but the fact that it's emulation-based makes it extremely hard (if not outright impossible) to add any meaningful features, aside from Lua training modes. It's also a pain to setup controllers for tournament play. And its second-class support for Linux and macOS makes it impossible to use in certain cases.
-- 3S from the 30th Anniversary Collection is largely considered a subpar version, and its player base is very low what with the lack of crossplay.
-- 3rd Strike Online Edition is beloved, yet flawed and abandoned. It's impossible to play on PC (outside of emulation) or modern consoles.
+Download `3sx-ap-windows.zip` from the [Releases](../../releases) page: it has the game, the apworld and a setup guide
+([English](apworld/sf3_third_strike/docs/setup_en.md), [español](apworld/sf3_third_strike/docs/setup_es.md)). You
+need your own copy of the game. See the [game page](apworld/sf3_third_strike/docs/en_Street%20Fighter%20III%203rd%20Strike.md)
+for the options, checks and goals.
 
-On the other hand, 3SX:
-- brings first-class support for Windows, macOS and Linux (with possible ports to more platforms in the future)
-- fixes arcade balance regressions introduced in PS2 version, providing a truly arcade-perfect experience (WIP)
-- leverages GekkoNet to provide a fast, modern, cross-platform rollback netcode implementation
+## Layout
 
-Our end goal with 3SX is to make **the ultimate version of 3rd Strike**: most responsive, most convenient, most easy-to-setup, most feature-rich, most played.
+This repository is [3SX](https://github.com/crowded-street/3sx) with Archipelago support added. 3SX's own readme is
+[README-3SX.md](README-3SX.md).
 
-## Roadmap
+| Path | What |
+|---|---|
+| `src/port/archipelago/` | The game-side code, plus small hooks in the game engine (compare with 3SX's history). |
+| `apworld/sf3_third_strike/` | The Archipelago world and client. |
+| `tools/archipelago/build_apworld.py` | Builds `dist/sf3_third_strike.apworld`. |
+| `tools/archipelago/package_game.py` | Packages `dist/3sx-ap-windows.zip`: game build, apworld, setup guide and source. |
+| `tools/archipelago/gen_moves.py` | Decodes the special move inputs from the game's command tables. |
+| `ROADMAP.md` | What's planned. |
 
-Our goals for version 1.0:
-- a stable PC experience
-- easy access to online play
-- auto-updates
-- arcade ROM (legally obtained) as the only dependency
+## How the game and the client talk
 
-To track progress towards version 1.0 check our [1.0 milestone](https://github.com/crowded-street/3sx/milestone/1). To learn about other planned features check the [Backlog](https://github.com/crowded-street/3sx/milestone/2).
+Through files in `<3SX data folder>/archipelago/` (on Windows `%APPDATA%\CrowdedStreet\3SX\archipelago`):
 
-## How to play
+- `session.txt`: written by the client. The game is restricted only while it exists.
+- `items.txt`: written by the client, every received item ID.
+- `checks.txt`: appended by the game, every completed location ID.
+- `inbox.txt` / `inbox_done.txt`: events for the game (notifications, traps, DeathLink, gift boosts), and the ones it
+  has handled.
+- `events.txt`: appended by the game: matches, grades, bonus stages and clears, for the goal and the links.
 
-> [!IMPORTANT]
-> 3SX requires a legally obtained copy of *Street Fighter III: 3rd Strike* or *Street Fighter Anniversary Collection* for PlayStation 2 to run. This project does not condone piracy!
+Item and location IDs are defined twice and must stay in sync: `src/port/archipelago/ap_ids.h` and
+`apworld/sf3_third_strike/ids.py`.
 
-1. Download the latest release from the [Releases](https://github.com/crowded-street/3sx/releases) page.
+## Building
 
-2. Follow startup wizard prompts to provide 3SX with your legally obtained copy of the PS2 version.
+Game (MSYS2 MinGW64 shell, see `docs/building.md` for the one-time setup):
 
-   _or_
+```
+sh build-deps.sh
+CC=clang CXX=clang++ cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+cmake --install build --prefix build/application
+```
 
-   Manually copy <iso path>/THIRD/SF33RD.AFS to [`resources`](docs/resources.md) folder.
+apworld: `python tools/archipelago/build_apworld.py`. Release zip: `python tools/archipelago/package_game.py`.
 
-3. (Optional) Edit [config](docs/config.md) to adjust various settings to your liking.
+## License
 
-## Documentation
+- The game (everything from 3SX, and the game-side Archipelago code in `src/port/archipelago/`) is under the
+  [GNU AGPL v3](LICENSE), like 3SX. Whoever gets a game build must be able to get its source: the release zip includes
+  it.
+- The apworld (`apworld/`) and the scripts in `tools/archipelago/` are under the [MIT license](apworld/LICENSE), like
+  Archipelago itself.
 
-All documentation (including the build guide) can be found in [docs](docs) folder.
-
-## Community
-
-Join `Crowded Street` server on Discord to discuss the project, report bugs or share your ideas!
-
-[![Join the Discord](https://dcbadge.limes.pink/api/server/https://discord.gg/wqs6BqYr8C)](https://discord.gg/wqs6BqYr8C)
-
-## Acknowledgments
-
-This project uses:
-- [GekkoNet](https://github.com/HeatXD/GekkoNet) for P2P rollback netcode
-- [SDL3](https://github.com/libsdl-org/SDL) for window management, input handling, sound output and rendering
-- SDL_net for P2P connections
-- [libcdio / libiso9660](https://github.com/libcdio/libcdio) for .iso file reading
-- [zlib](https://zlib.net) for file decompression
-- [argparse](https://github.com/cofyc/argparse) for parsing CLI arguments
-- [minizip-ng](https://github.com/zlib-ng/minizip-ng) for unzipping
-- [TF-PSA-Crypto](https://github.com/Mbed-TLS/TF-PSA-Crypto) for checksum calculation
-- [stb](https://github.com/nothings/stb) for data structures
-- [Dear ImGui](https://github.com/ocornut/imgui) for debug UI
+Street Fighter III: 3rd Strike is a trademark of Capcom. This project is not affiliated with Capcom, and contains no
+game data: you need your own copy.

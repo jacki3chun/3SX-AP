@@ -22,6 +22,8 @@
 #include "port/sdl/netstats_renderer.h"
 #endif
 
+#include "port/archipelago/archipelago.h"
+
 #if DEBUG
 #include "sf33rd/Source/Game/debug/debug_config.h"
 #endif
@@ -366,6 +368,9 @@ static void end_frame() {
     NetplayScreen_Render();
     NetstatsRenderer_Render();
 #endif
+
+    // Uses the game's text rendering, so it must come before the frame is rendered
+    AP_RenderOverlay();
 
     int window_width;
     int window_height;

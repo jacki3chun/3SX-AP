@@ -1,0 +1,179 @@
+"""Decodes the special move inputs from 3SX's command tables (cmd_data.c) into readable notation, in the order the
+apworld numbers special moves, and writes them for the client and the game:
+
+    apworld/sf3_third_strike/moves.py
+    3sx/src/port/archipelago/ap_moves.h
+
+Run again if the command tables or the special move numbering change:
+    python tools/archipelago/gen_moves.py
+"""
+
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+CMD_DATA = ROOT / "src" / "sf33rd" / "Source" / "Game" / "engine" / "cmd_data.c"
+PY_OUT = ROOT / "apworld" / "sf3_third_strike" / "moves.py"
+C_OUT = ROOT / "src" / "port" / "archipelago" / "ap_moves.h"
+
+NAMES = ["Gill", "Alex", "Ryu", "Yun", "Dudley", "Necro", "Hugo", "Ibuki", "Elena", "Oro",
+         "Yang", "Ken", "Sean", "Urien", "Akuma", "Chun-Li", "Makoto", "Q", "Twelve", "Remy"]
+TABLES = ["p0", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9",
+          "pA", "pB", "pC", "pD", "pE", "p10", "p11", "p12", "p13", "p14"]
+
+# The command slots of special moves, as in special_ordinal() in archipelago.c: (first slot, pl_cmd_num column)
+RANGES = [(24, 2), (28, 3), (38, 4), (42, 5), (46, 6)]
+
+# Lever bits relative to a character facing right: 1 up, 2 down, 4 forward, 8 back. Numpad notation.
+NUMPAD = {0: "5", 1: "8", 2: "2", 4: "6", 8: "4", 6: "3", 10: "1", 5: "9", 9: "7"}
+BUTTON_BITS = {0x10: "LP", 0x20: "MP", 0x40: "HP", 0x100: "LK", 0x200: "MK", 0x400: "HK"}
+
+MOTION_NAMES = {
+    "236": "QCF", "214": "QCB", "623": "DP", "421": "reverse DP", "41236": "HCF", "1236": "HCF", "426": "HCF",
+    "63214": "HCB", "3214": "HCB", "624": "HCB", "236236": "QCF x2", "214214": "QCB x2", "222": "2,2,2", "23623": "QCF x2",
+}
+
+DIRECTION_TYPES = {1, 10, 19, 20, 21, 22, 27}
+END = 28
+
+
+def parse_arrays(src: str) -> dict[str, list[str]]:
+    arrays = {}
+
+    for m in re.finditer(r"(?:const s16|const_s16_arr) (\w+)\[\d*\]\s*=\s*\{(.*?)\};", src, re.S):
+        arrays[m.group(1)] = [x.strip() for x in m.group(2).replace("\n", " ").split(",") if x.strip()]
+
+    return arrays
+
+
+def button_suffix(header: list[int]) -> str:
+    strengths = set(header[8:11])
+
+    if header[0] == 10:
+        return "mash K" if strengths & {4, 5, 6} else "mash P"
+
+    if strengths <= {0, 1, 2} and strengths:
+        return "P"
+
+    if strengths <= {4, 5, 6} and strengths:
+        return "K"
+
+    if strengths == {19, 23}:
+        return "PPP/KKK"
+
+    if strengths == {19}:
+        return "PPP"
+
+    if strengths == {23}:
+        return "KKK"
+
+    if strengths == {18}:
+        return "HP"
+
+    return ""
+
+
+def decode(values: list[int], air: bool) -> str:
+    text = decode_input(values)
+    return f"air {text}" if air else text
+
+
+def decode_input(values: list[int]) -> str:
+    header, steps = values[:12], values[12:]
+    parts: list[str] = []
+    directions = ""
+    rotation = charge = False
+
+    def flush() -> None:
+        nonlocal directions
+
+        if directions:
+            parts.append(MOTION_NAMES.get(directions, directions))
+            directions = ""
+
+    i = 0
+
+    while i + 3 < len(steps) and steps[i] != END:
+        kind, _interval, _free, lever = steps[i : i + 4]
+        lever &= 0xFFFF
+        direction = NUMPAD.get(lever & 0xF, "?")
+
+        if kind in DIRECTION_TYPES:
+            if direction != "5":
+                directions += direction
+        elif kind == 2:
+            flush()
+            parts.append(f"hold {direction},")
+            charge = True
+        elif kind in (7, 8):
+            flush()
+            parts.append("360")
+            rotation = True
+        elif kind == 6:
+            flush()
+            buttons = [name for bit, name in BUTTON_BITS.items() if lever & bit]
+
+            if buttons:
+                parts.append("+".join(buttons))
+        elif kind == 5:
+            pass  # button mash, described by the suffix
+
+        i += 4
+
+    flush()
+    suffix = button_suffix(header)
+
+    if header[0] == 8:  # a dash: the same direction tapped twice
+        return f"dash {parts[0][0] * 2}" if parts else "?"
+
+    text = " ".join(parts).replace(", ", ",")
+
+    if suffix:
+        text = f"{text}+{suffix}" if text else suffix
+
+    del rotation, charge
+    return text.strip() or "?"
+
+
+def main() -> None:
+    src = CMD_DATA.read_text(encoding="utf-8")
+    arrays = parse_arrays(src)
+    nums = [int(x) for x in re.findall(r"-?\d+", re.search(r"pl_cmd_num\[20\]\[7\] = \{(.*?)\};", src, re.S).group(1))]
+    moves: dict[str, list[str]] = {}
+
+    for c, name in enumerate(NAMES):
+        slots = arrays[TABLES[c] + "_cmd"]
+        row = nums[c * 7 : (c + 1) * 7]
+        ordinals = [s for first, column in RANGES for s in range(first, row[column])]
+        # Slots from 46 on are the air versions
+        moves[name] = [decode([int(v) for v in arrays[slots[s]]], s >= 46) for s in ordinals]
+
+    lines = ['"""Special move inputs per character, in special move number order. Generated by tools/archipelago/gen_moves.py from',
+             "3SX's command tables: do not edit by hand.\"\"\"", "",
+             "NOTATION = (",
+             '    "QCF: down, down-forward, forward. QCB: down, down-back, back. DP: forward, down, down-forward. "',
+             '    "HCF / HCB: half circle forward / back. 360: full circle. hold 4,6: hold back, then forward. "',
+             '    "Numbers are directions facing right: 6 forward, 4 back, 2 down, 8 up, 3 down-forward, 1 down-back. "',
+             '    "air: in the air."',
+             ")", "", "MOVE_INPUTS: dict[str, list[str]] = {"]
+    lines += [f"    {name!r}: {inputs!r}," for name, inputs in moves.items()]
+    lines += ["}", ""]
+    PY_OUT.write_text("\n".join(lines), encoding="utf-8")
+
+    c_lines = ["// Special move inputs per character (game character order), in special move number order.",
+               "// Generated by tools/archipelago/gen_moves.py from cmd_data.c: do not edit by hand.", "",
+               "#ifndef PORT_ARCHIPELAGO_AP_MOVES_H", "#define PORT_ARCHIPELAGO_AP_MOVES_H", "",
+               "static const char* const ap_move_inputs[20][16] = {"]
+
+    for name, inputs in moves.items():
+        c_lines.append(f"    {{ {', '.join(chr(34) + i + chr(34) for i in inputs)} }}, // {name}")
+
+    c_lines += ["};", "", "#endif", ""]
+    C_OUT.write_text("\n".join(c_lines), encoding="utf-8")
+
+    for name, inputs in moves.items():
+        print(f"{name:8} " + " | ".join(f"{n + 1}: {i}" for n, i in enumerate(inputs)))
+
+
+if __name__ == "__main__":
+    main()

@@ -6,6 +6,7 @@
 #include "sf33rd/Source/Game/io/ioconv.h"
 #include "common.h"
 #include "main.h"
+#include "port/archipelago/archipelago.h"
 #include "sf33rd/AcrSDK/common/mlPAD.h"
 #include "sf33rd/AcrSDK/common/pad.h"
 #include "sf33rd/Source/Game/debug/debug_config.h"
@@ -115,6 +116,9 @@ void keyConvert() {
             }
         }
     }
+
+    io_w.sw[0] = AP_FilterInput(0, io_w.sw[0]);
+    io_w.sw[1] = AP_FilterInput(1, io_w.sw[1]);
 
     p1sw_buff = io_w.sw[0];
     p2sw_buff = io_w.sw[1];

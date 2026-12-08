@@ -6,6 +6,7 @@
 #include "sf33rd/Source/Game/screen/sel_pl.h"
 #include "arcade/arcade_stage.h"
 #include "common.h"
+#include "port/archipelago/archipelago.h"
 #include "constants.h"
 #include "sf33rd/AcrSDK/common/pad.h"
 #include "sf33rd/Source/Game/com/com_data.h"
@@ -1185,12 +1186,39 @@ u16 Disposal_Of_Diagonal(u16 sw) {
     return sw &= (SWK_LEFT | SWK_RIGHT);
 }
 
+/// Whether the cursor may stop on a character: the game's own permission, plus Archipelago unlocks
+static bool Sel_PL_Can_Land(s8 id) {
+    return permission_player[Present_Mode].ok[id] && AP_IsCharacterSelectable(id);
+}
+
+/// Moves the cursor off a character that's locked in Archipelago, so the player is never stuck on one
+static void Sel_PL_Snap_To_Unlocked(s16 PL_id) {
+    if (AP_IsCharacterSelectable(ID_of_Face[Cursor_Y[PL_id]][Cursor_X[PL_id]])) {
+        return;
+    }
+
+    for (s16 y = 0; y < 3; y++) {
+        for (s16 x = 0; x < 8; x++) {
+            const s8 id = Face_Cursor_Data[y][x];
+
+            if (id >= 0 && Sel_PL_Can_Land(id)) {
+                Cursor_X[PL_id] = x;
+                Cursor_Y[PL_id] = y;
+                return;
+            }
+        }
+    }
+}
+
 void Sel_PL_Sub(s16 PL_id, u16 sw) {
     Cursor_Move[PL_id] = 0;
 
     if (Sel_PL_Complete[PL_id]) {
         return;
     }
+
+    Sel_PL_Snap_To_Unlocked(PL_id);
+    AP_OnSelectScreen();
 
     if (Time_Over) {
         sw = SWK_WEST;
@@ -1223,6 +1251,10 @@ void Sel_PL_Sub(s16 PL_id, u16 sw) {
     }
 
     if (!(sw & SWK_ATTACKS)) {
+        return;
+    }
+
+    if (!AP_IsCharacterSelectable(ID_of_Face[Cursor_Y[PL_id]][Cursor_X[PL_id]])) {
         return;
     }
 
@@ -1279,7 +1311,7 @@ void Sel_PL_Sub_CR(s16 PL_id) {
 
             break;
         }
-    } while (!permission_player[Present_Mode].ok[Face_Cursor_Data[Cursor_Y[PL_id]][Cursor_X[PL_id]]]);
+    } while (!Sel_PL_Can_Land(Face_Cursor_Data[Cursor_Y[PL_id]][Cursor_X[PL_id]]));
 }
 
 void Sel_PL_Sub_CL(s16 PL_id) {
@@ -1315,7 +1347,7 @@ void Sel_PL_Sub_CL(s16 PL_id) {
 
             break;
         }
-    } while (!permission_player[Present_Mode].ok[Face_Cursor_Data[Cursor_Y[PL_id]][Cursor_X[PL_id]]]);
+    } while (!Sel_PL_Can_Land(Face_Cursor_Data[Cursor_Y[PL_id]][Cursor_X[PL_id]]));
 }
 
 void Sel_PL_Sub_CU(s16 PL_id) {
@@ -1346,7 +1378,7 @@ void Sel_PL_Sub_CU(s16 PL_id) {
 
             break;
         }
-    } while (!permission_player[Present_Mode].ok[Face_Cursor_Data[Cursor_Y[PL_id]][Cursor_X[PL_id]]]);
+    } while (!Sel_PL_Can_Land(Face_Cursor_Data[Cursor_Y[PL_id]][Cursor_X[PL_id]]));
 }
 
 void Sel_PL_Sub_CD(s16 PL_id) {
@@ -1377,7 +1409,7 @@ void Sel_PL_Sub_CD(s16 PL_id) {
 
             break;
         }
-    } while (!permission_player[Present_Mode].ok[Face_Cursor_Data[Cursor_Y[PL_id]][Cursor_X[PL_id]]]);
+    } while (!Sel_PL_Can_Land(Face_Cursor_Data[Cursor_Y[PL_id]][Cursor_X[PL_id]]));
 }
 
 void Auto_Repeat_Sub(s16 PL_id) {
