@@ -21,8 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from CommonClient import (
-    ClientCommandProcessor,
-    CommonContext,
+    CommonContext as BaseCommonContext,
     get_base_parser,
     gui_enabled,
     handle_url_arg,
@@ -32,6 +31,20 @@ from CommonClient import (
 from NetUtils import ClientStatus, NetworkItem
 
 from . import ids, moves
+
+# With Universal Tracker installed, the client is built on its classes: a Tracker tab with the checks in logic, and
+# in-logic fights outlined in the item grid. Without it, plain Archipelago.
+try:
+    from worlds.tracker.TrackerClient import TrackerCommandProcessor as ClientCommandProcessor
+    from worlds.tracker.TrackerClient import TrackerGameContext as CommonContext
+    from worlds.tracker.TrackerClient import UT_VERSION
+
+    tracker_loaded = True
+except ImportError:
+    from CommonClient import ClientCommandProcessor, CommonContext
+
+    UT_VERSION = ""
+    tracker_loaded = False
 
 GAME = "Street Fighter III 3rd Strike"
 POLL_SECONDS = 0.5
@@ -282,7 +295,8 @@ class SF3Context(CommonContext):
 
     async def server_auth(self, password_requested: bool = False) -> None:
         if password_requested and not self.password:
-            await super().server_auth(password_requested)
+            # Archipelago's own password prompt (Universal Tracker's would connect a second time)
+            await BaseCommonContext.server_auth(self, password_requested)
 
         await self.get_username()
         await self.send_connect()
@@ -307,6 +321,20 @@ class SF3Context(CommonContext):
         elif cmd == "Bounced":
             if "TrapLink" in args.get("tags", []):
                 self._on_traplink(args.get("data", {}))
+
+        super().on_package(cmd, args)  # Universal Tracker rebuilds its logic here
+        self._refresh_item_panel(rebuild=cmd == "Connected")
+
+    def _refresh_item_panel(self, rebuild: bool = False) -> None:
+        ui = self.ui
+
+        if ui is None or not hasattr(ui, "item_panel"):
+            return
+
+        try:
+            ui.build_item_panel() if rebuild else ui.update_item_panel()
+        except Exception as e:  # the grid must never break the client
+            logger.debug(f"Item grid: {e}")
 
     async def _after_connect(self) -> None:
         keys = [self.progress_key]
@@ -1060,8 +1088,13 @@ class SF3Context(CommonContext):
         await super().shutdown()
 
     def make_gui(self):
-        ui = super().make_gui()
-        ui.base_title = "Street Fighter III 3rd Strike Client"
+        from . import gui
+
+        ui = gui.make_gui(super().make_gui())
+
+        if tracker_loaded:
+            ui.base_title += f" | Universal Tracker {UT_VERSION}"
+
         return ui
 
 
@@ -1082,10 +1115,19 @@ def launch(*launch_args: str) -> None:
 
     async def main(args) -> None:
         ctx = SF3Context(args.connect, args.password, args.game_dir)
+
+        if tracker_loaded:
+            # Connect as the player, not as a tracker (a tracker can't send checks). Universal Tracker builds its
+            # logic when the connection is made.
+            ctx.tags = set(ctx.tags) - {"Tracker"}
+
         ctx.server_task = asyncio.create_task(server_loop(ctx), name="ServerLoop")
 
         if gui_enabled:
             ctx.run_gui()
+
+        if tracker_loaded and ctx.ui is not None:
+            ctx.set_callback(ctx.ui.set_in_logic)
 
         ctx.run_cli()
         game_task = asyncio.create_task(game_loop(ctx), name="GameLoop")

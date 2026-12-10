@@ -206,9 +206,9 @@ class LockMechanics(DefaultOnToggle):
 
 class LockedMechanics(OptionSet):
     """Which mechanics are items when Lock Mechanics is on. The others work from the start.
-    Locked by default: Grab, Quick Stand, Taunt, Universal Overhead.
+    Locked by default: Grab, Taunt, Universal Overhead.
     Working from the start by default (add them here to make them items): Jump, High Jump, Forward Dash, Back Dash,
-    Target Combos, Grab Break, High Parry, Low Parry, Air Parry, Red Parry.
+    Target Combos, Grab Break, Quick Stand, High Parry, Low Parry, Air Parry, Red Parry.
     Cancels (normals into specials or Super Arts, specials into Super Arts) are never locked."""
 
     display_name = "Locked Mechanics"
@@ -219,8 +219,8 @@ class LockedMechanics(OptionSet):
 class FightRequirementScale(Range):
     """How much of your kit the game makes sure you have before the later arcade fights, in percent. What counts:
     the 6 buttons, specials (4 in free_pick, up to 5 per character), 2 Super Arts, EX and up to 4 locked mechanics
-    (17 in free_pick). Fights 1-3 are free; from fight 4 it rises evenly up to this share at Gill (fight 10).
-    85 (default): Gill expects about 15 of 17. Best solo and in small groups (up to ~6 players).
+    (16 in free_pick with the default locks). Fights 1-3 are free; from fight 4 it rises evenly up to this share at Gill (fight 10).
+    85 (default): Gill expects about 14 of 16. Best solo and in small groups (up to ~6 players).
     60-70: for big multiworlds (8+ players), where your items are spread over many worlds and a strict requirement
     means waiting on others more often.
     100: everything that counts before Gill. 0: no requirement, you may reach Gill with one button.

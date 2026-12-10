@@ -120,7 +120,7 @@ MECHANICS = [
 
 # Mechanics that work from the start unless added to locked_mechanics
 UNLOCKED_BY_DEFAULT = {
-    "Jump", "High Jump", "Forward Dash", "Back Dash", "Target Combos", "Grab Break",
+    "Jump", "High Jump", "Forward Dash", "Back Dash", "Target Combos", "Grab Break", "Quick Stand",
     "High Parry", "Low Parry", "Air Parry", "Red Parry",
 }
 # Still in MECHANICS so item IDs don't move, but never an item: cancels always work

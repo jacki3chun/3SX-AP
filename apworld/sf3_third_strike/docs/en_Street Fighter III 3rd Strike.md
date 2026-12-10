@@ -7,9 +7,9 @@ or Heavy Kick, configurable). Two more buttons (`early_buttons`) are placed in y
 
 - The other five attack buttons
 - Special moves, Super Arts and EX moves
-- Universal mechanics (`locked_mechanics`). Locked by default: grab, quick stand, taunt and universal overhead.
-  Working from the start unless you add them: jump, high jump, dashes, target combos, grab break and the four
-  parries (high, low, air, red). Cancels (normals into specials or Super Arts, specials into Super Arts) are never
+- Universal mechanics (`locked_mechanics`). Locked by default: grab, taunt and universal overhead.
+  Working from the start unless you add them: jump, high jump, dashes, target combos, grab break, quick stand and
+  the four parries (high, low, air, red). Cancels (normals into specials or Super Arts, specials into Super Arts) are never
   locked. Grab (LP+LK), universal overhead (MP+MK) and taunt (HP+HK) work
   with the two buttons pressed together even if those buttons are still locked.
 
@@ -48,18 +48,18 @@ so the filler ends up in the optional checks (combos, parries, grades, bonus sta
 
 `fight_requirement_scale` decides how much of your kit the game guarantees before the later arcade fights. What
 counts: the 6 buttons, specials (4 in free_pick, up to 5 per character), 2 Super Arts, EX and up to 4 locked
-mechanics: 17 in free_pick. Fights 1-3 are always free; from fight 4 the requirement rises evenly up to the scale's
+mechanics: 16 in free_pick with the default locks. Fights 1-3 are always free; from fight 4 the requirement rises evenly up to the scale's
 share at Gill (fight 10). In per_character mode it's applied at 80%, since each character has only ~12 checks.
 
 | Scale | Fight 4 | Fight 7 | Gill (fight 10) |
 |-------|---------|---------|-----------------|
-| 100   | 3       | 10      | 17 (everything) |
-| 85    | 3       | 9       | 15              |
+| 100   | 3       | 10      | 16 (everything) |
+| 85    | 2       | 8       | 14              |
 | 70    | 2       | 7       | 12              |
-| 50    | 2       | 5       | 9               |
+| 50    | 2       | 5       | 8               |
 | 0     | 0       | 0       | 0               |
 
-(free_pick, out of 17. A higher scale doesn't make fights harder: it makes sure your tools come before them.)
+(free_pick with the default locks, out of 16. A higher scale doesn't make fights harder: it makes sure your tools come before them.)
 
 ### Suggested settings
 
@@ -138,6 +138,14 @@ progression items is (`performance_hints`, 5 by default). Good grades reveal wha
 ## Notifications
 
 Items, traps, DeathLink, gifts and hints show in a strip in the top right corner of the game.
+
+## Item grid and tracker
+
+The client shows an item grid beside its log: buttons, specials, Super Arts, EX, the seed's locked mechanics,
+characters (per_character: tap one to see their moves) and arcade fights won. With
+[Universal Tracker](https://github.com/FarisTheAncient/Archipelago/releases) installed, it adds a Tracker tab with the
+checks in logic and outlines the arcade fights in logic. Seeds save their options in the slot data for this; seeds
+generated before 0.2.0 are tracked with default options.
 
 ## Which item is which special move?
 

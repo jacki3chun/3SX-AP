@@ -39,7 +39,7 @@ locked character marker (only a list in the strip for now: portrait labels need 
 - Protocol 6. Seeds from protocol 5 keep the universal overhead unlocked.
 - Fixes from play: Super Art false alarms (stock reset at a new fight, then blocked/parried Super Arts) now use the
   hit's attack kind and the game's block/parry decision; cancels are never locked (Super Art Cancels retired, its ID reserved);
-  `locked_mechanics` default is now Grab, Quick Stand, Taunt and Universal Overhead (Jump, High Jump, dashes, Target
+  `locked_mechanics` default is now Grab, Taunt and Universal Overhead (Quick Stand since 2026-12-09; Jump, High Jump, dashes, Target
   Combos, Grab Break and the four parries work from the start unless added); the special move is named when its item arrives instead of when it's used.
 - Logic: arcade fight and round-win checks are priority (real items first, filler to optional checks); up to 4 locked
   mechanics count as abilities; `fight_requirement_scale` is now the share of the kit Gill expects (0-100, default
@@ -57,6 +57,17 @@ locked character marker (only a list in the strip for now: portrait labels need 
   (default on) also bounces it on TrapLink (names: Stun / Freeze / Damage / Reverse Trap, to check against the
   TrapLink spreadsheet's games tab). TrapLink itself stays mirror-only (default on). Conventions checked on the
   Archipelago wiki: TrapLink mirrors received traps; the Trap gift trait is the intended way to send traps.
+
+## Built 2026-12-09 (apworld 0.2.0, no game rebuild)
+
+- Item grid in the client (gui.py): buttons, specials, Super Arts, EX, locked mechanics, characters (first in
+  per_character, tap one to show it), arcade fights, goal lines. Kivy shapes and text only (no game art).
+- Universal Tracker support: the client builds on UT's classes when it's installed (Tracker tab, in-logic fights
+  outlined) and still connects as the player; slot data carries the seed's options (`options`) so UT rebuilds the
+  logic. Older seeds fall back to defaults.
+- Quick Stand unlocked by default (16 tools in free_pick logic).
+- Later: rows or a count for optional checks (rounds, finishes, bonus stages, grades, skills); character faces
+  exported by 3SX from the player's own game files (with the select screen "LOCKED" labels).
 
 ## Waiting on a play session
 

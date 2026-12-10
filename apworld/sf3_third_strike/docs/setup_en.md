@@ -74,6 +74,17 @@ Keep the client open the whole time you play: it's what sends your progress to t
 
 Versus, Training and the other modes are never affected. If you close the client, the game goes back to normal.
 
+### The item grid and the tracker (optional)
+
+The column on the right of the client is your item grid: buttons, special moves, Super Arts, EX, locked mechanics,
+characters and arcade fights. Orange means found, gray means still locked, green means a fight won. In per_character
+mode, tap a character to see their moves.
+
+For a full tracker, also install **Universal Tracker**: download `tracker.apworld` from its
+[releases page](https://github.com/FarisTheAncient/Archipelago/releases) and double-click it, like the 3rd Strike
+apworld. The client then adds a **Tracker** tab listing every check you can do with what you have, and outlines in
+green the arcade fights that are in logic. Nothing else changes: the client works the same without it.
+
 ## What to expect in game
 
 - **You start with only one attack button.** The other buttons, special moves, Super Arts, EX moves and moves like
@@ -90,7 +101,7 @@ Versus, Training and the other modes are never affected. If you close the client
 
 Type these in the box at the bottom of the client and press Enter:
 
-- `/unlocks` — what you've unlocked so far
+- `/unlocks` — what you've unlocked so far (the item grid shows it too)
 - `/goal` — how close you are to your goal
 - `/moves Hugo` — a character's special moves and their inputs
 - `/explain Taunt` — what an item does (the client also explains each new kind of item the first time

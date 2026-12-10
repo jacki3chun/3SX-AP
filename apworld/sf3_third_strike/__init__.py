@@ -1,3 +1,4 @@
+import dataclasses
 import math
 from collections import Counter
 from typing import Any, Callable, ClassVar, Optional
@@ -8,6 +9,7 @@ from worlds.AutoWorld import WebWorld, World
 from worlds.LauncherComponents import Component, Type, components, launch_subprocess
 
 from . import ids
+from . import options as sf3_options
 from .options import SF3Options, option_groups
 
 GAME = "Street Fighter III 3rd Strike"
@@ -81,6 +83,8 @@ class SF3World(World):
     options_dataclass = SF3Options
     options: SF3Options
     topology_present = False
+    # Universal Tracker rebuilds the logic from the slot data's "options" (see generate_early)
+    ut_can_gen_without_yaml = True
 
     item_name_to_id: ClassVar[dict[str, int]] = ids.ITEM_TABLE
     location_name_to_id: ClassVar[dict[str, int]] = ids.LOCATION_TABLE
@@ -113,6 +117,8 @@ class SF3World(World):
         return self.per_character or bool(self.options.lock_characters)
 
     def generate_early(self) -> None:
+        self._apply_tracker_options()
+
         # Characters that can be unlocked (and in per_character mode, that have checks). Empty when characters
         # aren't locked: then every character is selectable from the start.
         self.characters: list[int] = []
@@ -135,6 +141,37 @@ class SF3World(World):
 
         # Items moved to the starting inventory because the pool had no room for them
         self.overflow_items: list[str] = []
+
+    def _apply_tracker_options(self) -> None:
+        """When Universal Tracker regenerates this world, takes the seed's options from its slot data."""
+        passthrough = getattr(self.multiworld, "re_gen_passthrough", None) or {}
+        saved = (passthrough.get(GAME) or {}).get("options")
+
+        if not isinstance(saved, dict):
+            return  # a real generation, or a seed from before the options were saved: defaults
+
+        for name, value in saved.items():
+            option = getattr(self.options, name, None)
+
+            if option is None:
+                continue
+
+            option.value = set(value) if isinstance(option.value, set) else value
+
+    def _saved_options(self) -> dict[str, Any]:
+        """This game's own options, for Universal Tracker (common ones like item links are left out)."""
+        saved = {}
+
+        for field in dataclasses.fields(self.options):
+            option = getattr(self.options, field.name)
+
+            if type(option).__module__ != sf3_options.__name__:
+                continue
+
+            value = option.value
+            saved[field.name] = sorted(value) if isinstance(value, set) else value
+
+        return saved
 
     # ---- Logic helpers ----
     # `cid` is a character id in per_character mode, or None for the shared (free-pick) items.
@@ -635,4 +672,5 @@ class SF3World(World):
             "grade_fight": GRADE_FIGHT_THRESHOLD,
             **{f"grade_final_{i + 1}": t for i, t in enumerate(GRADE_FINAL_THRESHOLDS)},
             "characters": self.characters,
+            "options": self._saved_options(),
         }
