@@ -4,5 +4,5 @@
   "game": "Street Fighter III 3rd Strike",
   "authors": ["3rdstrike-ap contributors"],
   "minimum_ap_version": "0.6.4",
-  "world_version": "0.2.0"
+  "world_version": "0.2.1"
 }

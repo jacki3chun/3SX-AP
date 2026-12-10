@@ -139,13 +139,14 @@ progression items is (`performance_hints`, 5 by default). Good grades reveal wha
 
 Items, traps, DeathLink, gifts and hints show in a strip in the top right corner of the game.
 
-## Item grid and tracker
+## Item grid
 
 The client shows an item grid beside its log: buttons, specials, Super Arts, EX, the seed's locked mechanics,
-characters (per_character: tap one to see their moves) and arcade fights won. With
-[Universal Tracker](https://github.com/FarisTheAncient/Archipelago/releases) installed, it adds a Tracker tab with the
-checks in logic and outlines the arcade fights in logic. Seeds save their options in the slot data for this; seeds
-generated before 0.2.0 are tracked with default options.
+characters (per_character: tap one to see their moves), arcade fights won and goal progress.
+
+If you already use [Universal Tracker](https://github.com/FarisTheAncient/Archipelago/releases), its own tracker
+window works with 3rd Strike too (seeds generated before 0.2.0 are tracked with default options). The 3rd Strike
+client doesn't need it.
 
 ## Which item is which special move?
 

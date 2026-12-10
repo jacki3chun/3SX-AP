@@ -75,16 +75,12 @@ Mantén el cliente abierto todo el tiempo que juegues: es lo que envía tu progr
 
 Los modos Versus, Training y los demás nunca se ven afectados. Si cierras el cliente, el juego vuelve a la normalidad.
 
-### La cuadrícula de objetos y el tracker (opcional)
+### La cuadrícula de objetos
 
 La columna a la derecha del cliente es tu cuadrícula de objetos: botones, movimientos especiales, Super Arts, EX,
 mecánicas bloqueadas, personajes y peleas del Arcade. Naranja es encontrado, gris es todavía bloqueado, verde es una
-pelea ganada. En el modo per_character, toca un personaje para ver sus movimientos.
-
-Para un tracker completo, instala también **Universal Tracker**: descarga `tracker.apworld` de su
-[página de releases](https://github.com/FarisTheAncient/Archipelago/releases) y haz doble clic, como con el apworld de
-3rd Strike. El cliente agrega entonces una pestaña **Tracker** con todos los checks que puedes hacer con lo que tienes,
-y marca en verde las peleas del Arcade que están en lógica. Nada más cambia: el cliente funciona igual sin él.
+pelea ganada. En el modo per_character, toca un personaje para ver sus movimientos. Viene con el cliente: no hay que
+instalar nada más.
 
 ## Qué esperar en el juego
 

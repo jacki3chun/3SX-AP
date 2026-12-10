@@ -1,7 +1,5 @@
 """The item grid beside the client's log: buttons, special moves, Super Arts, EX, mechanics, characters and arcade
 progress, lit up as they're found. Everything is drawn with Kivy shapes (no game art).
-
-With Universal Tracker installed, the arcade fights that are in logic but not done get a green outline.
 """
 
 from collections import Counter
@@ -16,7 +14,7 @@ DONE = (0.2, 0.7, 0.3, 1)  # arcade fights won
 OFF = (0.22, 0.22, 0.25, 1)
 OFF_TEXT = (0.55, 0.55, 0.6, 1)
 LIT_TEXT = (1, 1, 1, 1)
-IN_LOGIC = (0.3, 0.95, 0.4, 1)
+SELECTED = (0.3, 0.95, 0.4, 1)  # outline of the character being shown
 NO_OUTLINE = (0, 0, 0, 0)
 
 BUTTON_LABELS = ["LP", "MP", "HP", "LK", "MK", "HK"]
@@ -37,7 +35,7 @@ MECHANIC_LABELS = {
     "Universal Overhead": "Overhead",
 }
 def make_gui(base_class: type) -> type:
-    """Wraps the client window class (Archipelago's, or Universal Tracker's) with the item grid."""
+    """Wraps Archipelago's client window class with the item grid."""
     from kivy.graphics import Color, Ellipse, Line, RoundedRectangle
     from kivy.metrics import dp
     from kivy.uix.behaviors import ButtonBehavior
@@ -87,7 +85,7 @@ def make_gui(base_class: type) -> type:
         def set_state(self, lit: bool, outline: bool = False, color=None) -> None:
             self._fill.rgba = (color or self.lit_color) if lit else OFF
             self.color = LIT_TEXT if lit else OFF_TEXT
-            self._border_color.rgba = IN_LOGIC if outline else NO_OUTLINE
+            self._border_color.rgba = SELECTED if outline else NO_OUTLINE
 
     def section(title: str) -> MDLabel:
         return MDLabel(text=title, role="small", bold=True, size_hint_y=None, height=dp(20), adaptive_height=False)
@@ -98,7 +96,6 @@ def make_gui(base_class: type) -> type:
     class SF3Manager(base_class):
         base_title = "Street Fighter III 3rd Strike Client"
 
-        in_logic: set[str] = set()
         selected_character: int | None = None
 
         def build(self):
@@ -284,14 +281,14 @@ def make_gui(base_class: type) -> type:
             for c, tile in self.character_tiles.items():
                 tile.set_state(owned(ids.character_item(c)) > 0, outline=self.per_character and c == cid)
 
-            # Arcade fights: won (filled), in logic per Universal Tracker (outlined)
+            # Arcade fights won
             checked = ctx.checked_locations or set()
 
             for n, tile in enumerate(self.fight_tiles):
                 name = ids.fight_location(cid, n) if cid is not None else ids.shared_fight_location(n)
                 location = ids.LOCATION_TABLE.get(name)
                 done = location in checked
-                tile.set_state(done, outline=not done and name in self.in_logic, color=DONE)
+                tile.set_state(done, color=DONE)
 
             self.arcade_title.text = f"Arcade ({ids.CHARACTERS[cid]})" if cid is not None else "Arcade"
             total = len(ctx.server_locations or ()) if hasattr(ctx, "server_locations") else 0
@@ -304,13 +301,5 @@ def make_gui(base_class: type) -> type:
                     pass
 
             self.goal_label.text = text
-
-        def set_in_logic(self, locations: list[str]) -> bool:
-            self.in_logic = set(locations)
-
-            if hasattr(self, "fight_tiles"):  # Universal Tracker can report before the window is built
-                self.update_item_panel()
-
-            return True
 
     return SF3Manager

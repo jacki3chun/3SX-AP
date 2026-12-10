@@ -62,9 +62,9 @@ locked character marker (only a list in the strip for now: portrait labels need 
 
 - Item grid in the client (gui.py): buttons, specials, Super Arts, EX, locked mechanics, characters (first in
   per_character, tap one to show it), arcade fights, goal lines. Kivy shapes and text only (no game art).
-- Universal Tracker support: the client builds on UT's classes when it's installed (Tracker tab, in-logic fights
-  outlined) and still connects as the player; slot data carries the seed's options (`options`) so UT rebuilds the
-  logic. Older seeds fall back to defaults.
+- Universal Tracker: slot data carries the seed's options (`options`) and `ut_can_gen_without_yaml` is set, so UT's
+  own tracker window can rebuild the logic (older seeds fall back to defaults). 0.2.1 took UT out of our client:
+  building on its classes risked breaking the client on UT updates, and for a linear arcade the grid is enough.
 - Quick Stand unlocked by default (16 tools in free_pick logic).
 - Later: rows or a count for optional checks (rounds, finishes, bonus stages, grades, skills); character faces
   exported by 3SX from the player's own game files (with the select screen "LOCKED" labels).
